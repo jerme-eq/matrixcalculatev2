@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Matrix Solver — one, many or no solution</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>Matrix Solver</h1>
+    <p class="sub">Type in your equations. The page reduces the matrix and tells you whether
+      there is exactly one solution, infinitely many solutions, or no solution at all.</p>
+  </header>
+
+  <section class="card" aria-labelledby="size-h">
+    <h2 id="size-h">1 &middot; Size</h2>
+    <div class="controls">
+      <span class="field">
+        <label for="rows">Rows</label>
+        <input type="number" id="rows" min="1" max="8" step="1" value="3">
+      </span>
+      <span class="field">
+        <label for="cols">Columns</label>
+        <input type="number" id="cols" min="1" max="8" step="1" value="3">
+      </span>
+    </div>
+    <div class="examples">
+      <span>Try an example:</span>
+      <button type="button" data-example="unique">Exactly one solution </button>
+      <button type="button" data-example="infinite">Infinitely many solutions </button>
+      <button type="button" data-example="none">No solution</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="numbers-h">
+    <h2 id="numbers-h">2 &middot; Numbers</h2>
+    <p class="hint">Whole numbers, decimals or fractions — <code>4</code>, <code>-0.5</code>,
+      <code>3/4</code>. An empty box counts as 0. Press <kbd>Enter</kbd> to solve.</p>
+    <div class="grid-wrap">
+      <div class="grid" id="grid"></div>
+    </div>
+    <div class="actions">
+      <button type="button" id="solve" class="primary">Solve</button>
+      <button type="button" id="clear">Clear</button>
+      <button type="button" id="random">Random numbers</button>
+    </div>
+    <p class="error" id="error" role="alert" hidden></p>
+  </section>
+
+  <section class="card" id="result-card" aria-labelledby="answer-h" hidden>
+    <h2 id="answer-h">3 &middot; Answer</h2>
+    <div id="result" aria-live="polite"></div>
+  </section>
+
+  <p class="foot">Exact fraction arithmetic, so no rounding errors. Runs entirely in your
+    browser — nothing is uploaded anywhere.</p>
+</main>
+<script src="solver.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

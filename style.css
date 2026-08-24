@@ -1,0 +1,434 @@
+/* Matrix Solver — a drafting-table / graded-notebook identity.
+   Navy ink on blueprint paper, tabular monospace for every number,
+   and results land as rotated verdict stamps (✓ / ∞ / ✕) — because
+   that's really what this page does: it grades your system of equations. */
+
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #eef2f9;
+  --bg-grid: rgba(41, 82, 163, 0.07);
+  --card: #ffffff;
+  --ink: #16233f;
+  --muted: #5b6b85;
+  --line: #d7deec;
+  --accent: #2952a3;
+  --accent-soft: #e6ecf8;
+  --accent-ink: #ffffff;
+  --one: #1f7a4d;
+  --one-bg: #e3f3e9;
+  --many: #2952a3;
+  --many-bg: #e6ecf8;
+  --none: #c1440e;
+  --none-bg: #fbe7de;
+  --shadow: 0 1px 2px rgba(22, 35, 63, 0.05), 0 10px 28px -12px rgba(22, 35, 63, 0.18);
+
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1526;
+    --bg-grid: rgba(127, 166, 232, 0.055);
+    --card: #161f34;
+    --ink: #e7ecf8;
+    --muted: #93a2c0;
+    --line: #29344f;
+    --accent: #7fa6e8;
+    --accent-soft: #1c2942;
+    --accent-ink: #0e1526;
+    --one: #7cd9ac;
+    --one-bg: #142a20;
+    --many: #7fa6e8;
+    --many-bg: #1c2942;
+    --none: #ef9166;
+    --none-bg: #33201a;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 10px 28px -12px rgba(0, 0, 0, 0.55);
+  }
+}
+
+* { box-sizing: border-box; }
+
+::selection { background: var(--accent); color: var(--accent-ink); }
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--bg-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--bg-grid) 1px, transparent 1px);
+  background-size: 26px 26px;
+  color: var(--ink);
+  font: 16px/1.6 var(--font-body);
+}
+
+.wrap {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: 2.6rem 1.25rem 3.5rem;
+}
+
+header {
+  position: relative;
+  padding: .2rem 1.9rem 1.9rem;
+  margin-bottom: .3rem;
+}
+
+/* an oversized echo of the matrix brackets below — the whole page sits inside one */
+header::before, header::after {
+  content: "";
+  position: absolute;
+  top: -.9rem;
+  bottom: .6rem;
+  width: 1.1rem;
+  border: 3px solid var(--accent);
+  opacity: .28;
+}
+header::before { left: -.35rem; border-right: 0; border-radius: 8px 0 0 8px; }
+header::after { right: -.35rem; border-left: 0; border-radius: 0 8px 8px 0; }
+
+h1 {
+  margin: 0 0 .5rem;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+}
+
+.sub {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 1.15rem 1.3rem 1.35rem;
+  margin-bottom: 1.1rem;
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  margin: 0 0 .95rem;
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--accent);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6rem 1.5rem;
+}
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .95rem;
+  color: var(--muted);
+}
+
+.field input {
+  width: 4.4rem;
+  padding: .42rem .5rem;
+  font: 600 .95rem var(--font-mono);
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+
+.field input:focus-visible { border-color: var(--accent); }
+
+button {
+  font: 600 .92rem var(--font-body);
+  padding: .5rem .95rem;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 1px 0 rgba(22, 35, 63, 0.03);
+  cursor: pointer;
+  transition: border-color .15s ease, color .15s ease, transform .1s ease, background .15s ease;
+}
+
+button:hover { border-color: var(--accent); color: var(--accent); }
+button:active { transform: translateY(1px); }
+
+button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 700;
+  box-shadow: 0 6px 16px -6px rgba(41, 82, 163, 0.55);
+}
+
+button.primary:hover { color: var(--accent-ink); filter: brightness(1.08); }
+
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-top: 1rem;
+  font-size: .87rem;
+  color: var(--muted);
+}
+
+.examples button {
+  padding: .32rem .7rem;
+  font-size: .82rem;
+  font-weight: 500;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border-color: transparent;
+  color: var(--accent);
+}
+
+.examples button:hover { border-color: var(--accent); background: var(--card); }
+
+.hint { margin: 0 0 1rem; font-size: .9rem; color: var(--muted); }
+
+.hint code, code, kbd {
+  padding: .06rem .36rem;
+  background: var(--accent-soft);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: .87em;
+}
+
+.actions { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.1rem; }
+
+.grid-wrap { overflow-x: auto; padding-bottom: .4rem; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), 4.1rem) 1.4rem 4.1rem;
+  gap: .4rem;
+  align-items: center;
+  justify-content: start;
+}
+
+.grid .head {
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--muted);
+}
+
+.grid .eq { text-align: center; color: var(--muted); font-weight: 600; }
+
+input.cell {
+  width: 100%;
+  padding: .48rem .3rem;
+  font: 500 .98rem/1.2 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+
+input.cell:focus-visible { border-color: var(--accent); }
+
+input.cell.rhs { background: var(--accent-soft); font-weight: 700; }
+
+input.cell.bad { border-color: var(--none); background: var(--none-bg); }
+
+/* square brackets around the reduced matrix */
+.matrix {
+  position: relative;
+  display: inline-block;
+  padding: .35rem .95rem;
+  margin: .2rem 0 .6rem;
+}
+
+.matrix::before, .matrix::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: .45rem;
+  border: 2px solid var(--muted);
+}
+
+.matrix::before { left: 0; border-right: 0; }
+.matrix::after { right: 0; border-left: 0; }
+
+.matrix table { border-collapse: collapse; }
+
+.matrix td {
+  padding: .22rem .5rem;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.matrix td.aug { border-left: 2px dashed var(--line); }
+
+/* pivots get circled like a checked answer, in the same red as a "no solution" mark */
+.matrix td.pivot {
+  position: relative;
+  color: var(--none);
+  font-weight: 700;
+}
+
+.matrix td.pivot::after {
+  content: "";
+  position: absolute;
+  inset: -1px -5px;
+  border: 1.5px solid var(--none);
+  border-radius: 999px;
+  opacity: .55;
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+.matrix.small td { padding: .12rem .34rem; font-size: .84rem; }
+.matrix.small td.pivot::after { inset: -1px -3px; }
+
+/* verdict stamps — the page's signature: it grades your system */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  margin: 0 0 .7rem;
+  padding: .38rem .95rem .38rem .85rem;
+  border-radius: 999px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: .88rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  transform: rotate(-1.4deg);
+}
+
+.badge::before {
+  font-family: var(--font-mono);
+  font-size: 1.05em;
+  line-height: 1;
+}
+
+.badge.one { color: var(--one); background: var(--one-bg); box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--one); }
+.badge.one::before { content: "✓"; }
+
+.badge.many { color: var(--many); background: var(--many-bg); box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--many); }
+.badge.many::before { content: "∞"; }
+
+.badge.none { color: var(--none); background: var(--none-bg); box-shadow: 0 0 0 2px var(--card), 0 0 0 3.5px var(--none); }
+.badge.none::before { content: "✕"; }
+
+.why { margin: 0 0 1.1rem; color: var(--muted); }
+
+h3 {
+  margin: 1.3rem 0 .4rem;
+  font-family: var(--font-mono);
+  font-size: .85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+
+.solution {
+  display: grid;
+  gap: .4rem;
+  margin: 0 0 .9rem;
+  padding: 0;
+  list-style: none;
+  font-size: 1.08rem;
+}
+
+.solution li {
+  padding: .55rem .8rem;
+  background: var(--accent-soft);
+  border-radius: 8px;
+}
+
+.solution .var { font-weight: 700; color: var(--accent); }
+.solution .val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.approx { color: var(--muted); font-size: .88em; }
+
+.note { margin: .3rem 0 0; font-size: .88rem; color: var(--muted); }
+
+.error {
+  margin: 1rem 0 0;
+  padding: .55rem .75rem;
+  color: var(--none);
+  background: var(--none-bg);
+  border: 1px solid var(--none);
+  border-radius: 8px;
+  font-size: .92rem;
+}
+
+#result-card {
+  animation: reveal .25s ease-out;
+}
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #result-card { animation: none; }
+  * { transition: none !important; }
+}
+
+details.steps {
+  margin-top: 1.2rem;
+  border-top: 1px solid var(--line);
+  padding-top: .85rem;
+}
+
+details.steps summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-weight: 600;
+  font-size: .9rem;
+}
+
+details.steps summary:hover { text-decoration: underline; }
+
+details.steps ol {
+  display: grid;
+  gap: .6rem;
+  margin: .85rem 0 0;
+  padding-left: 1.5rem;
+}
+
+.op {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+.foot {
+  margin-top: 1.8rem;
+  font-size: .82rem;
+  color: var(--muted);
+}
+
+@media (max-width: 30rem) {
+  .wrap { padding: 1.6rem .9rem 2.6rem; }
+  header { padding: .2rem 1.3rem 1.5rem; }
+  .grid { grid-template-columns: repeat(var(--n, 3), 3.5rem) 1.1rem 3.5rem; }
+  .actions button { flex: 1 1 auto; }
+}
